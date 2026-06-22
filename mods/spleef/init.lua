@@ -1,7 +1,6 @@
--- Rejestracja bloków: Szkło, Lawa, Kamień (Lobby)
 minetest.register_node("spleef:glass", {
     description = "Spleef Glass",
-    tiles = {"default_glass.png^[white"},
+    tiles = {"default_glass.png"},
     drawtype = "glasslike",
     paramtype = "light",
     sunlight_propagates = true,
@@ -12,6 +11,15 @@ minetest.register_node("spleef:glass", {
             minetest.remove_node(pos)
         end
     end,
+})
+
+minetest.register_node("spleef:lobby_glass", {
+    description = "Lobby Glass",
+    tiles = {"default_glass.png"},
+    drawtype = "glasslike",
+    paramtype = "light",
+    sunlight_propagates = true,
+    groups = {immortal = 1},
 })
 
 minetest.register_node("spleef:lava", {
@@ -39,9 +47,6 @@ local ARENA_GLASS_Y = 5 -- Warstwa szkła
 local ARENA_SPACING = 20 -- Przestrzeń między arenami (x-owa)
 local MAX_ARENAS = 10 -- Maksymalna liczba aren do wygenerowania
 
--- ============================================
--- STAN GRY
--- ============================================
 local queue = {} -- Kolejka graczy czekających na grę: {player_name, player_name, ...}
 local active_matches = {} -- Aktywne mecze: {match_id = {player1, player2, arena_id, countdown, game_active, match_state}}
 local available_arenas = {} -- Dostępne areny: {arena_id = {x_offset, is_used}}
@@ -105,13 +110,26 @@ end
 -- BUDOWANIE LOBBY (jeden raz)
 -- ============================================
 local function generate_lobby()
-    -- Platforma lobby 10x10 na y=29
     for x = -5, 5 do
         for z = -5, 5 do
+            -- Platform
             minetest.set_node({x = x, y = LOBBY_PLATFORM_Y, z = z}, {name = "spleef:lobby_stone"})
-            -- Czyszczenie przestrzeni powyżej (tylko do y=33)
+
+            -- Clear space above
             for y = 30, LOBBY_CLEAR_TOP_Y do
                 minetest.set_node({x = x, y = y, z = z}, {name = "air"})
+            end
+
+            -- Two-block-high glass barrier around the edge
+            if x == -5 or x == 5 or z == -5 or z == 5 then
+                minetest.set_node(
+                    {x = x, y = LOBBY_PLATFORM_Y + 1, z = z},
+                    {name = "spleef:lobby_glass"}
+                )
+                minetest.set_node(
+                    {x = x, y = LOBBY_PLATFORM_Y + 2, z = z},
+                    {name = "spleef:lobby_glass"}
+                )
             end
         end
     end
