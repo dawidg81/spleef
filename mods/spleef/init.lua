@@ -147,11 +147,12 @@ minetest.register_chatcommand("start", {
         players_in_arena = {}
         game_active = true
         
-        for _, player do
+        for _, player in ipairs(players) do
             local p_name = player:get_player_name()
             players_in_arena[p_name] = true
             player:set_pos(ARENA_SPAWN)
         end
+
         
         minetest.chat_send_all("▶️ Spleef wystartował! Niszcz bloki pod przeciwnikami!")
         return true, "Gra uruchomiona."
