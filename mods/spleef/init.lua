@@ -188,7 +188,7 @@ minetest.register_on_leaveplayer(function(player)
             available_arenas[match.arena_id].is_used = false
             active_matches[match_id] = nil
             
-            minetest.chat_send_all("🏆 " .. winner .. " wygrywa mecz (przeciwnik wyjechał)!")
+            minetest.chat_send_all(winner .. " wins the match (opponent left)!")
             break
         end
     end
@@ -244,21 +244,21 @@ minetest.register_globalstep(function(dtime)
             -- Wyświetlanie odliczania: 3, 2, 1
             if match.countdown > 2 and match.countdown <= 3 then
                 if match.countdown > 2.9 then -- Tylko raz na 3
-                    minetest.chat_send_all("3️⃣ 3...")
+                    minetest.chat_send_all("3...")
                 end
             elseif match.countdown > 1 and match.countdown <= 2 then
                 if match.countdown > 1.9 then -- Tylko raz na 2
-                    minetest.chat_send_all("2️⃣ 2...")
+                    minetest.chat_send_all("2...")
                 end
             elseif match.countdown > 0 and match.countdown <= 1 then
                 if match.countdown > 0.9 then -- Tylko raz na 1
-                    minetest.chat_send_all("1️⃣ 1...")
+                    minetest.chat_send_all("1...")
                 end
             elseif match.countdown <= 0 then
                 -- Koniec odliczania - odblokowujemy graczy
                 countdown_locked[match.player1] = nil
                 countdown_locked[match.player2] = nil
-                minetest.chat_send_all("▶️ STARTUJEMY!")
+                minetest.chat_send_all("START!")
                 match.countdown = -1 -- Flaga że odliczanie się skończyło
             end
         end
@@ -278,25 +278,25 @@ minetest.register_globalstep(function(dtime)
                 reset_arena(match.arena_id)
                 available_arenas[match.arena_id].is_used = false
                 active_matches[match_id] = nil
-                minetest.chat_send_all(winner .. " wygrywa mecz (przeciwnik zniknął)!")
+                minetest.chat_send_all(winner .. " wins the match (opponent left)!")
             else
                 local pos1 = player1:get_pos()
                 local pos2 = player2:get_pos()
 
                 if pos1.y <= 2 then
-                    minetest.chat_send_all(match.player1 .. " spadł i odpadł!")
+                    minetest.chat_send_all(match.player1 .. " has fallen and lost!")
                     player1:set_pos(LOBBY_SPAWN)
                     player2:set_pos(LOBBY_SPAWN)
-                    minetest.chat_send_all(match.player2 .. " WYGRYWA!")
+                    minetest.chat_send_all(match.player2 .. " WINS!")
                     
                     reset_arena(match.arena_id)
                     available_arenas[match.arena_id].is_used = false
                     active_matches[match_id] = nil
                 elseif pos2.y <= -100 then
-                    minetest.chat_send_all(match.player2 .. " spadł i odpadł!")
+                    minetest.chat_send_all(match.player2 .. " has fallen and lost!")
                     player1:set_pos(LOBBY_SPAWN)
                     player2:set_pos(LOBBY_SPAWN)
-                    minetest.chat_send_all(match.player1 .. " WYGRYWA!")
+                    minetest.chat_send_all(match.player1 .. " WINS!")
                     
                     reset_arena(match.arena_id)
                     available_arenas[match.arena_id].is_used = false
@@ -308,24 +308,24 @@ minetest.register_globalstep(function(dtime)
 end)
 
 minetest.register_chatcommand("join", {
-    description = "Dołącz do kolejki do meczu 1v1",
+    description = "Join the queue to play 1v1 match.",
     func = function(name, param)
         -- Sprawdzenie czy gracz już jest w kolejce
         for _, player_name in ipairs(queue) do
             if player_name == name then
-                return false, "Już jesteś w kolejce!"
+                return false, "You are already in the queue!"
             end
         end
         
         -- Sprawdzenie czy gracz już gra
         for match_id, match in pairs(active_matches) do
             if match.player1 == name or match.player2 == name then
-                return false, "Właśnie grasz w meczu!"
+                return false, "You are in a match!"
             end
         end
         
         table.insert(queue, name)
-        minetest.chat_send_all(" [+] " .. name .. " dołączył do kolejki! Gracze w kolejce: " .. #queue)
+        minetest.chat_send_all(name .. " joined the queue! Players in queue: " .. #queue)
         
         -- Jeśli co najmniej 2 graczy - startujemy mecz
         if #queue >= 2 then
@@ -344,7 +344,7 @@ minetest.register_chatcommand("join", {
             -- Jeśli brak wolnych aren - generujemy nową
             if not arena_id then
                 if next_arena_id > MAX_ARENAS then
-                    return false, "Zbyt wiele aktywnych meczy! Czekaj aż skończy się inny."
+                    return false, "Too much active games! Please wait until one of them ends."
                 end
                 arena_id = next_arena_id
                 generate_arena(arena_id)
@@ -380,11 +380,11 @@ minetest.register_chatcommand("join", {
                 countdown_locked[player1] = true
                 countdown_locked[player2] = true
                 
-                minetest.chat_send_all("⚔️ MECZ STARTUJE: " .. player1 .. " vs " .. player2 .. "!")
+                minetest.chat_send_all("MATCH STARTS: " .. player1 .. " vs " .. player2 .. "!")
             end
         end
         
-        return true, "Dołączyłeś do kolejki!"
+        return true, "You've joined the queue!"
     end,
 })
 
@@ -392,17 +392,17 @@ minetest.register_chatcommand("join", {
 -- KOMENDA /leave - OPUSZCZENIE KOLEJKI
 -- ============================================
 minetest.register_chatcommand("leave", {
-    description = "Opuść kolejkę",
+    description = "Leave the queue.",
     func = function(name, param)
         for i, player_name in ipairs(queue) do
             if player_name == name then
                 table.remove(queue, i)
-                minetest.chat_send_all("➖ " .. name .. " opuścił kolejkę! Gracze w kolejce: " .. #queue)
-                return true, "Opuściłeś kolejkę."
+                minetest.chat_send_all(name .. " has left the queue! Players in queue: " .. #queue)
+                return true, "You've left the queue."
             end
         end
         
-        return false, "Nie jesteś w kolejce!"
+        return false, "You are no longer in the queue!"
     end,
 })
 
@@ -410,13 +410,13 @@ minetest.register_chatcommand("leave", {
 -- KOMENDA /queue - SPRAWDZENIE KOLEJKI
 -- ============================================
 minetest.register_chatcommand("queue", {
-    description = "Pokaż kolejkę do gry",
+    description = "List players in queue.",
     func = function(name, param)
         if #queue == 0 then
-            return true, "Kolejka jest pusta!"
+            return true, "Queue is empty!"
         end
         
-        local queue_str = "Gracze w kolejce (" .. #queue .. "): "
+        local queue_str = "Players in queue (" .. #queue .. "): "
         for i, player_name in ipairs(queue) do
             queue_str = queue_str .. player_name
             if i < #queue then queue_str = queue_str .. ", " end
