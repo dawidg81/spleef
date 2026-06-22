@@ -235,9 +235,9 @@ end)
 -- GŁÓWNA PĘTLA GRY
 -- ============================================
 minetest.register_globalstep(function(dtime)
+    reset_arena(match.arena_id)
     -- Przetwarzanie aktywnych meczy
     for match_id, match in pairs(active_matches) do
-        reset_arena(match.arena_id)
         -- ===== FAZA ODLICZANIA =====
         if match.countdown > 0 then
             match.countdown = match.countdown - dtime
