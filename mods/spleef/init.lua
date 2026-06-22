@@ -88,6 +88,20 @@ local function generate_arena(arena_id)
 end
 
 -- ============================================
+-- CZYSZCZENIE/REGENERACJA ARENY
+-- ============================================
+local function reset_arena(arena_id)
+    local x_offset = available_arenas[arena_id].x_offset
+    local arena_start_x = x_offset
+    local arena_end_x = arena_start_x + ARENA_SINGLE_SIZE + 1
+    local arena_start_z = 0
+    local arena_end_z = ARENA_SINGLE_SIZE + 1
+    
+    -- Regenerujemy całą arenę (lawe + ściany + szkło)
+    generate_arena(arena_id)
+end
+
+-- ============================================
 -- BUDOWANIE LOBBY (jeden raz)
 -- ============================================
 local function generate_lobby()
@@ -256,6 +270,7 @@ minetest.register_globalstep(function(dtime)
                     player2:set_pos(LOBBY_SPAWN)
                     minetest.chat_send_all(match.player2 .. " WYGRYWA!")
                     
+                    reset_arena(match.arena_id)
                     available_arenas[match.arena_id].is_used = false
                     active_matches[match_id] = nil
                 elseif pos2.y <= -100 then
@@ -264,6 +279,7 @@ minetest.register_globalstep(function(dtime)
                     player2:set_pos(LOBBY_SPAWN)
                     minetest.chat_send_all(match.player1 .. " WYGRYWA!")
                     
+                    reset_arena(match.arena_id)
                     available_arenas[match.arena_id].is_used = false
                     active_matches[match_id] = nil
                 end
