@@ -235,7 +235,6 @@ end)
 -- GŁÓWNA PĘTLA GRY
 -- ============================================
 minetest.register_globalstep(function(dtime)
-    reset_arena(match.arena_id)
     -- Przetwarzanie aktywnych meczy
     for match_id, match in pairs(active_matches) do
         -- ===== FAZA ODLICZANIA =====
@@ -266,6 +265,7 @@ minetest.register_globalstep(function(dtime)
         
         -- ===== FAZA Gxmlu =====
         if match.countdown < 0 or match.countdown == 0 then
+            reset_arena(match.arena_id)
             local player1 = minetest.get_player_by_name(match.player1)
             local player2 = minetest.get_player_by_name(match.player2)
             
