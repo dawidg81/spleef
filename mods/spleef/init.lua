@@ -28,9 +28,6 @@ minetest.register_node("spleef:lobby_stone", {
     groups = {immortal = 1},
 })
 
--- ============================================
--- KONFIGURACJA WSPÓŁRZĘDNYCH
--- ============================================
 local LOBBY_SPAWN = {x = 0, y = 30, z = 0}
 local LOBBY_SIZE = 10 -- Lobby 10x10 (od -5 do 5)
 local LOBBY_PLATFORM_Y = 29
