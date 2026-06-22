@@ -257,6 +257,7 @@ minetest.register_globalstep(function(dtime)
                     winner_player:set_pos(LOBBY_SPAWN)
                 end
                 
+                reset_arena(match.arena_id)
                 available_arenas[match.arena_id].is_used = false
                 active_matches[match_id] = nil
                 minetest.chat_send_all(winner .. " wygrywa mecz (przeciwnik zniknął)!")
