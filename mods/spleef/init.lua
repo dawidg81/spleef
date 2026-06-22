@@ -174,12 +174,3 @@ minetest.register_chatcommand("start", {
         return true, "Gra uruchomiona."
     end,
 })
-
-
-minetest.register_on_mods_loaded(function()
-    minetest.set_timeofday(0.5) -- 0.5 to dokładnie południe
-    local auth = minetest.settings:get("time_speed")
-    if not auth then
-        minetest.settings:set("time_speed", "0") -- Zatrzymuje zegar gry
-    end
-end)
