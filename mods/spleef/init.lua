@@ -142,6 +142,7 @@ minetest.register_on_mods_loaded(function()
     generate_lobby()
     -- Generujemy początkowe areny
     for i = 1, 2 do
+        reset_arena(i)
         generate_arena(i)
         next_arena_id = next_arena_id + 1
     end
