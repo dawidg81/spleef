@@ -116,7 +116,7 @@ local function generate_lobby()
             minetest.set_node({x = x, y = LOBBY_PLATFORM_Y, z = z}, {name = "spleef:lobby_stone"})
 
             -- Clear space above
-            for y = 30, LOBBY_CLEAR_TOP_Y do
+            for y = 32, LOBBY_CLEAR_TOP_Y do
                 minetest.set_node({x = x, y = y, z = z}, {name = "air"})
             end
 
